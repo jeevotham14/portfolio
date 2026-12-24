@@ -16,7 +16,6 @@ const els = {
   slidePanel: document.getElementById('slide-panel'),
   introPhotoTool: document.getElementById('intro-photo-tool'),
   resetLettersBtn: document.getElementById('reset-letters-btn'),
-  replayBlastBtn: document.getElementById('replay-blast-btn'),
 
   nextCue: document.getElementById('next-cue'),
   nextCueBtn: document.getElementById('next-cue-btn'),
@@ -47,7 +46,7 @@ const scene = new PortfolioScene(els.canvas, {
       els.resetLettersBtn.hidden = count === 0;
     }
     if (els.introPhotoTool) {
-      els.introPhotoTool.hidden = state.activeIndex !== 0 && count === 0;
+      els.introPhotoTool.hidden = count === 0;
     }
   },
 });
@@ -311,8 +310,7 @@ function goToStop(index, snapKnob = true) {
   renderStopPanel(stop);
 
   els.scrollCue.hidden = nextIndex !== 0;
-  els.introPhotoTool.hidden = nextIndex !== 0;
-  els.replayBlastBtn.hidden = nextIndex !== 0;
+  els.introPhotoTool.hidden = true;
   if (els.resetLettersBtn) els.resetLettersBtn.hidden = true;
 
   if (stop.nextText) {
@@ -605,10 +603,6 @@ function bindEvents() {
     } else {
       goToStop(state.activeIndex + 1);
     }
-  });
-
-  els.replayBlastBtn.addEventListener('click', () => {
-    scene.triggerDotBlast();
   });
 
   els.resetLettersBtn?.addEventListener('click', () => {
