@@ -661,8 +661,37 @@ function bindEvents() {
   });
 }
 
+function initBackgroundAudio() {
+  const audio = new Audio('/ambient-bg.mp3');
+  audio.loop = true;
+  audio.volume = 0.22;
+  audio.preload = 'auto';
+
+  let started = false;
+  const unlockEvents = ['pointerdown', 'keydown', 'wheel', 'click'];
+
+  const cleanup = () => {
+    unlockEvents.forEach((evt) => window.removeEventListener(evt, tryPlay));
+  };
+
+  const tryPlay = () => {
+    if (started) return;
+    const p = audio.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        started = true;
+        cleanup();
+      }).catch(() => {});
+    }
+  };
+
+  tryPlay();
+  unlockEvents.forEach((evt) => window.addEventListener(evt, tryPlay, { passive: true }));
+}
+
 renderNavbar();
 buildTimelineStops();
 bindRailScrubber();
 bindEvents();
+initBackgroundAudio();
 goToStop(0);
