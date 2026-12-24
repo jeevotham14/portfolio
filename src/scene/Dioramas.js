@@ -496,7 +496,7 @@ export function createStopDiorama(stop, dotTex) {
 export function updateDioramaAnimation(group, t, dt, animationsEnabled) {
   if (!group) return;
 
-  group.userData.enterTime = Math.min(1, (group.userData.enterTime || 0) + dt * 1.6);
+  group.userData.enterTime = Math.min(1, (group.userData.enterTime || 0) + dt * 3.4);
   const e = group.userData.enterTime;
   const easeOut = 1 - Math.pow(1 - e, 3);
 

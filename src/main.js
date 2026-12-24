@@ -213,7 +213,7 @@ function playHalftoneWipe(direction = 'forward', targetTheme = 'dark') {
   const maxR = cell * 0.72;
   const cols = Math.ceil(w / cell) + 1;
   const rows = Math.ceil(h / cell) + 1;
-  const duration = 680;
+  const duration = 380;
   const start = performance.now();
   const isFwd = direction === 'forward';
 
@@ -254,7 +254,7 @@ function playHalftoneWipe(direction = 'forward', targetTheme = 'dark') {
 
 const CIPHER_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-/<>*';
 
-function scrambleDecode(el, finalText, duration = 520, delay = 140) {
+function scrambleDecode(el, finalText, duration = 280, delay = 40) {
   if (!el) return;
   const chars = Array.from(finalText);
   const start = performance.now() + delay;
@@ -401,9 +401,9 @@ function renderStopPanel(stop) {
           .join('')}
       </div>
     `;
-    scrambleDecode(els.panelLeft.querySelector('.role'), 'Technologies across my GitHub projects', 520, 120);
-    els.panelLeft.querySelectorAll('.skillTitle').forEach((t, i) => scrambleDecode(t, t.textContent, 420, 140 + i * 70));
-    els.panelRight.querySelectorAll('.skillTitle').forEach((t, i) => scrambleDecode(t, t.textContent, 420, 140 + i * 70));
+    scrambleDecode(els.panelLeft.querySelector('.role'), 'Technologies across my GitHub projects', 280, 40);
+    els.panelLeft.querySelectorAll('.skillTitle').forEach((t, i) => scrambleDecode(t, t.textContent, 240, 40 + i * 35));
+    els.panelRight.querySelectorAll('.skillTitle').forEach((t, i) => scrambleDecode(t, t.textContent, 240, 40 + i * 35));
     return;
   }
 
@@ -445,19 +445,19 @@ function renderStopPanel(stop) {
       </div>
     `;
     document.getElementById('contact-cv-btn')?.addEventListener('click', openCvModal);
-    scrambleDecode(els.panelLeft.querySelector('.role'), `AIML Engineer · ${profile.college}`, 520, 120);
+    scrambleDecode(els.panelLeft.querySelector('.role'), `AIML Engineer · ${profile.college}`, 280, 40);
     return;
   }
 
   // Project Stop (1..7)
   els.panelLeft.innerHTML = `
-    <h2 class="years">${buildCharSpans(stop.shortLabel, 'years-char', 0.1, 0.028)}</h2>
-    <p class="role rise" style="animation-delay:0.22s">${escapeHtml(stop.role)}</p>
-    <p class="about rise" style="animation-delay:0.30s">${escapeHtml(stop.about)}</p>
-    <p class="work rise" style="animation-delay:0.38s">${escapeHtml(stop.brief)}</p>
+    <h2 class="years">${buildCharSpans(stop.shortLabel, 'years-char', 0.04, 0.015)}</h2>
+    <p class="role rise" style="animation-delay:0.08s">${escapeHtml(stop.role)}</p>
+    <p class="about rise" style="animation-delay:0.12s">${escapeHtml(stop.about)}</p>
+    <p class="work rise" style="animation-delay:0.16s">${escapeHtml(stop.brief)}</p>
     <a
       class="repoAction rise"
-      style="animation-delay:0.44s"
+      style="animation-delay:0.20s"
       href="${escapeHtml(stop.repoUrl)}"
       target="_blank"
       rel="noopener noreferrer"
@@ -468,19 +468,19 @@ function renderStopPanel(stop) {
   `;
 
   els.panelRight.innerHTML = `
-    <h3 class="label rise" style="animation-delay:0.24s">What it does</h3>
-    <ul class="did rise" style="animation-delay:0.32s">
+    <h3 class="label rise" style="animation-delay:0.08s">What it does</h3>
+    <ul class="did rise" style="animation-delay:0.12s">
       ${stop.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
     </ul>
-    <h3 class="label rise" style="animation-delay:0.38s">Tech stack</h3>
-    <div class="stackChips rise" style="animation-delay:0.44s">
+    <h3 class="label rise" style="animation-delay:0.16s">Tech stack</h3>
+    <div class="stackChips rise" style="animation-delay:0.20s">
       ${stop.stackList.map((tech) => `<span class="stackChip">${escapeHtml(tech)}</span>`).join('')}
     </div>
   `;
 
-  scrambleDecode(els.panelLeft.querySelector('.role'), stop.role, 540, 120);
+  scrambleDecode(els.panelLeft.querySelector('.role'), stop.role, 280, 40);
   els.panelRight.querySelectorAll('.label').forEach((lbl, i) => {
-    scrambleDecode(lbl, lbl.textContent, 420, 150 + i * 90);
+    scrambleDecode(lbl, lbl.textContent, 240, 50 + i * 45);
   });
 }
 
@@ -633,8 +633,8 @@ function bindEvents() {
     (e) => {
       if (!els.cvModal.hidden) return;
       const now = performance.now();
-      if (now < state.wheelLockedUntil || Math.abs(e.deltaY) < 18) return;
-      state.wheelLockedUntil = now + 480;
+      if (now < state.wheelLockedUntil || Math.abs(e.deltaY) < 10) return;
+      state.wheelLockedUntil = now + 220;
       goToStop(e.deltaY > 0 ? state.activeIndex + 1 : state.activeIndex - 1);
     },
     { passive: true }

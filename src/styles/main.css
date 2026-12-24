@@ -346,12 +346,12 @@ body[data-route='photos'] {
 
 .panel[data-dir='forward'] .left,
 .panel[data-dir='forward'] .right {
-  animation: panelSpinForward 0.68s cubic-bezier(0.2, 0.85, 0.22, 1) both;
+  animation: panelSpinForward 0.36s cubic-bezier(0.2, 0.85, 0.22, 1) both;
 }
 
 .panel[data-dir='backward'] .left,
 .panel[data-dir='backward'] .right {
-  animation: panelSpinBackward 0.68s cubic-bezier(0.2, 0.85, 0.22, 1) both;
+  animation: panelSpinBackward 0.36s cubic-bezier(0.2, 0.85, 0.22, 1) both;
 }
 
 @keyframes panelSpinForward {
@@ -517,7 +517,7 @@ body[data-route='photos'] {
   transform-origin: center bottom;
   transform: translateY(110%) rotateX(-75deg) rotateZ(-6deg);
   opacity: 0;
-  animation: charRise 0.72s cubic-bezier(0.2, 0.9, 0.25, 1.12) forwards;
+  animation: charRise 0.34s cubic-bezier(0.2, 0.9, 0.25, 1.12) forwards;
 }
 
 @keyframes charRise {
@@ -531,7 +531,7 @@ body[data-route='photos'] {
   opacity: 0;
   transform: translateY(14px) rotateX(-16deg) rotateZ(1.2deg);
   transform-origin: left center;
-  animation: blockRise 0.62s cubic-bezier(0.2, 0.75, 0.15, 1) forwards;
+  animation: blockRise 0.3s cubic-bezier(0.2, 0.75, 0.15, 1) forwards;
 }
 
 @keyframes blockRise {
@@ -769,7 +769,7 @@ body[data-route='photos'] {
   width: var(--x, 0px);
   background: #ffffff;
   transform: translateY(-50%);
-  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .track[data-drag='true'] .track-fill {
@@ -785,7 +785,7 @@ body[data-route='photos'] {
   border-radius: 50%;
   background: #ffffff;
   transform: translate(-50%, -50%) scale(1);
-  transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease;
+  transition: left 0.16s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease;
 }
 
 .track:hover .knob,

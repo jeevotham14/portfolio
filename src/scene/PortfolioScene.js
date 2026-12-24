@@ -847,8 +847,8 @@ export class PortfolioScene {
       }
     }
 
-    // Smoothly decay slide-transition rotational sweep
-    this.slideSpinOffset *= Math.pow(0.86, dt * 60);
+    // Smoothly decay slide-transition rotational sweep (snappy fast spin)
+    this.slideSpinOffset *= Math.pow(0.76, dt * 60);
     if (Math.abs(this.slideSpinOffset) < 0.001) this.slideSpinOffset = 0;
 
     // Keep pedestal facing front with subtle parallax & slide spin; spin the 3D volumetric bust/diorama 360° on drag!
