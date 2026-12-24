@@ -191,9 +191,9 @@ function createMicrochipTag(label, palette) {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
 
-  const worldW = (w / 140) * 0.64;
-  const worldH = 0.24;
-  const bodyGeo = new THREE.BoxGeometry(worldW, worldH, 0.055);
+  const worldW = (w / 140) * 0.82;
+  const worldH = 0.31;
+  const bodyGeo = new THREE.BoxGeometry(worldW, worldH, 0.07);
   const bodyMat = new THREE.MeshStandardMaterial({
     map: tex,
     roughness: 0.45,
@@ -442,14 +442,32 @@ export function createStopDiorama(stop, dotTex) {
       break;
   }
 
+  // Scale all 3D point-cloud sculptures up ~1.48x to command the central 3D room just like the reference
+  const isSculptureStop = stop.diorama !== 'contact-clean' && stop.diorama !== 'bust';
+  if (isSculptureStop) {
+    const sculptureScale = stop.diorama === 'skills-orbit' ? 1.38 : 1.48;
+    group.children.forEach((child) => {
+      child.scale.multiplyScalar(sculptureScale);
+      if (child.position.y > 0) {
+        child.position.multiplyScalar(sculptureScale);
+      }
+    });
+    for (const anim of group.userData.animatables) {
+      if (anim.amp !== undefined && anim.kind === 'pulseY') anim.amp *= sculptureScale;
+      if (anim.center !== undefined) anim.center *= sculptureScale;
+      if (anim.amp !== undefined && anim.kind === 'scanX') anim.amp *= sculptureScale;
+      if (anim.baseY !== undefined) anim.baseY *= sculptureScale;
+    }
+  }
+
   // Add floating 3D microchip tech tags that swoop cleanly into orbit on stop entrance
   const tags = stop.techTags || [];
   const isOrbit = stop.diorama === 'contact-clean' || stop.diorama === 'skills-orbit';
   tags.forEach((tag, i) => {
     const chip = createMicrochipTag(tag, palette);
     const angle = (i / Math.max(1, tags.length)) * Math.PI * 1.5 - Math.PI * 0.75;
-    const radius = isOrbit ? 3.05 : 2.55 + (i % 2) * 0.45;
-    const baseY = isOrbit ? 1.15 + (i % 3) * 0.42 : 0.55 + ((i * 0.38) % 1.45);
+    const radius = stop.diorama === 'contact-clean' ? 3.15 : isOrbit ? 2.5 : 2.35 + (i % 2) * 0.42;
+    const baseY = isOrbit ? 1.25 + (i % 3) * 0.48 : 0.78 + ((i * 0.46) % 1.85);
 
     const targetPos = new THREE.Vector3(
       Math.sin(angle) * radius,
