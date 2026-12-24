@@ -296,9 +296,10 @@ function goToStop(index, snapKnob = true) {
 
   els.workRoot.dataset.theme = stop.theme || 'dark';
 
-  // Play halftone dot wipe when moving between slides
+  // Play halftone dot wipe + transition sound when moving between slides
   if (nextIndex !== prevIndex) {
     playHalftoneWipe(dir, stop.theme || 'dark');
+    playTransitionSfx();
   }
 
   // Trigger directional rotating entrance on slide panels & words
@@ -655,6 +656,57 @@ function bindEvents() {
   });
 }
 
+let playTransitionSfx = () => {};
+
+function initTransitionSfx() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let ctx = AudioCtx ? new AudioCtx() : null;
+  let buffer = null;
+
+  const fallbackAudio = new Audio('/transition-sfx.mp3');
+  fallbackAudio.preload = 'auto';
+  fallbackAudio.volume = 0.55;
+
+  if (ctx) {
+    fetch('/transition-sfx.mp3')
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((ab) => (ab && ctx ? ctx.decodeAudioData(ab) : null))
+      .then((decoded) => {
+        buffer = decoded;
+      })
+      .catch(() => {});
+  }
+
+  const unlockCtx = () => {
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+  };
+
+  ['pointerdown', 'pointerup', 'click', 'keydown', 'touchend'].forEach((evt) =>
+    window.addEventListener(evt, unlockCtx, { passive: true, capture: true })
+  );
+
+  playTransitionSfx = () => {
+    if (ctx && buffer && ctx.state === 'running') {
+      const src = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      gain.gain.value = 0.55;
+      src.buffer = buffer;
+      src.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(0);
+      return;
+    }
+
+    unlockCtx();
+    const sfx = fallbackAudio.cloneNode();
+    sfx.volume = 0.55;
+    const p = sfx.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  };
+}
+
 function initBackgroundAudio() {
   const audio = new Audio('/ambient-bg.mp3');
   audio.loop = true;
@@ -694,5 +746,6 @@ renderNavbar();
 buildTimelineStops();
 bindRailScrubber();
 bindEvents();
+initTransitionSfx();
 initBackgroundAudio();
 goToStop(0);
