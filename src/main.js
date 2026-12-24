@@ -661,26 +661,13 @@ function initBackgroundAudio() {
   audio.volume = 0.55;
   audio.preload = 'auto';
 
-  let userMuted = false;
   const unlockEvents = ['pointerdown', 'pointerup', 'click', 'keydown', 'touchend'];
 
-  const soundBtn = document.createElement('button');
-  soundBtn.type = 'button';
-  soundBtn.id = 'bg-sound-toggle';
-  soundBtn.setAttribute('aria-label', 'Toggle background sound');
-
-  const syncLabel = () => {
-    const playing = !audio.paused && !audio.muted;
-    soundBtn.textContent = playing ? 'Sound: On' : 'Sound: Off';
-    soundBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
-  };
-
   const cleanup = () => {
-    unlockEvents.forEach((evt) => window.removeEventListener(evt, unlockPlay, true));
+    unlockEvents.forEach((evt) => window.removeEventListener(evt, tryPlay, true));
   };
 
   const tryPlay = () => {
-    if (userMuted) return;
     if (audio.currentTime > 0 && !audio.paused) return;
     if (audio.currentTime < 1.35) {
       try {
@@ -693,40 +680,13 @@ function initBackgroundAudio() {
     if (p && typeof p.then === 'function') {
       p.then(() => {
         cleanup();
-        syncLabel();
-      }).catch(() => {
-        syncLabel();
-      });
+      }).catch(() => {});
     }
   };
 
-  const unlockPlay = (e) => {
-    if (e && e.target === soundBtn) return;
-    tryPlay();
-  };
-
-  soundBtn.addEventListener('click', () => {
-    if (audio.paused) {
-      userMuted = false;
-      tryPlay();
-    } else {
-      userMuted = true;
-      audio.pause();
-      syncLabel();
-    }
-  });
-
-  audio.addEventListener('playing', syncLabel);
-  audio.addEventListener('pause', syncLabel);
-
-  if (els.topNavLinks) {
-    els.topNavLinks.prepend(soundBtn);
-  }
-
-  syncLabel();
   tryPlay();
   unlockEvents.forEach((evt) =>
-    window.addEventListener(evt, unlockPlay, { passive: true, capture: true })
+    window.addEventListener(evt, tryPlay, { passive: true, capture: true })
   );
 }
 
