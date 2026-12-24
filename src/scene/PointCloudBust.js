@@ -174,46 +174,82 @@ export function createImageBustPoints(imageSource) {
       const phaseArr = [];
       const blastArr = [];
 
+      // Track silhouette bounds (minX, maxX) per row so we can sculpt the 3D back hemisphere cleanly
+      const rowMinX = new Float32Array(sampleH).fill(999);
+      const rowMaxX = new Float32Array(sampleH).fill(-999);
+
       for (let py = 0; py < sampleH; py++) {
         for (let px = 0; px < sampleW; px++) {
           const i = (py * sampleW + px) * 4;
           const alpha = data[i + 3] / 255;
-          if (alpha < 0.14) continue;
+          if (alpha < 0.16) continue;
+          const nx = (px / sampleW - 0.5) * 2;
+          if (nx < rowMinX[py]) rowMinX[py] = nx;
+          if (nx > rowMaxX[py]) rowMaxX[py] = nx;
+        }
+      }
+
+      const pushVert = (wx, wy, wz, cVal) => {
+        posArr.push(wx, wy, wz);
+        const c = Math.max(0.18, Math.min(1, cVal));
+        colArr.push(c, c, c);
+        phaseArr.push(Math.random() * Math.PI * 2);
+
+        const dx = wx;
+        const dy = wy - 1.45;
+        const dz = wz;
+        const len = Math.hypot(dx, dy, dz) || 1;
+        const speed = 1.65 + Math.random() * 2.55;
+        blastArr.push(
+          (dx / len + (Math.random() - 0.5) * 0.6) * speed,
+          (dy / len + (Math.random() - 0.5) * 0.6) * speed,
+          (dz / len + (Math.random() - 0.5) * 0.6) * speed
+        );
+      };
+
+      const aspectScale = sampleH / sampleW;
+
+      for (let py = 0; py < sampleH; py++) {
+        const minX = rowMinX[py];
+        const maxX = rowMaxX[py];
+        const halfW = Math.max(0.05, (maxX - minX) * 0.5);
+        const centerX = (minX + maxX) * 0.5;
+        const ny = -(py / sampleH - 0.5) * 2;
+
+        for (let px = 0; px < sampleW; px++) {
+          const i = (py * sampleW + px) * 4;
+          const alpha = data[i + 3] / 255;
+          if (alpha < 0.16) continue;
 
           const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
-
-          const keepProb = 0.38 + lum * 0.62;
+          // Crisp high-contrast dot sampling so highlights glow pure white
+          const keepProb = 0.42 + lum * 0.58;
           if (Math.random() > keepProb * alpha) continue;
 
           const nx = (px / sampleW - 0.5) * 2;
-          const ny = -(py / sampleH - 0.5) * 2;
+          const uRow = Math.max(-1, Math.min(1, (nx - centerX) / halfW));
 
-          const cylDepth = Math.sqrt(Math.max(0, 1 - nx * nx * 0.72)) * 0.62;
-          const reliefDepth = lum * 0.36;
-          const z = cylDepth + reliefDepth - 0.42;
+          // Full 3D ellipsoidal curvature scaled by local silhouette width (head vs broad shoulders)
+          const depthScale = ny > 0.08 ? 0.88 : 0.62;
+          const cylDepth = Math.sqrt(Math.max(0, 1 - uRow * uRow)) * halfW * 1.95 * depthScale;
+          const reliefDepth = lum * 0.24;
+          const z = cylDepth + reliefDepth;
 
           const worldX = nx * 1.95;
-          const worldY = ny * 1.95 * (sampleH / sampleW) + 1.48;
-
+          const worldY = ny * 1.95 * aspectScale + 1.48;
           const jx = (Math.random() - 0.5) * 0.014;
           const jy = (Math.random() - 0.5) * 0.014;
 
-          posArr.push(worldX + jx, worldY + jy, z);
+          // Bright studio contrast curve matching reference bust
+          const bright = Math.pow(lum, 0.58) * 1.08 * alpha + 0.1;
+          pushVert(worldX + jx, worldY + jy, z, bright);
 
-          const c = Math.max(0.22, Math.min(1, lum * 1.12 * alpha + 0.12));
-          colArr.push(c, c, c);
-          phaseArr.push(Math.random() * Math.PI * 2);
-
-          const dx = worldX;
-          const dy = worldY - 1.45;
-          const dz = z;
-          const len = Math.hypot(dx, dy, dz) || 1;
-          const speed = 1.65 + Math.random() * 2.55;
-          blastArr.push(
-            (dx / len + (Math.random() - 0.5) * 0.6) * speed,
-            (dy / len + (Math.random() - 0.5) * 0.6) * speed,
-            (dz / len + (Math.random() - 0.5) * 0.6) * speed
-          );
+          // Add matching 3D volumetric back hemisphere points so rotating 360 deg reveals full head & shoulders
+          if (Math.random() < 0.52) {
+            const backZ = -cylDepth * (ny > 0.08 ? 0.96 : 0.82);
+            const backShade = (ny > 0.42 ? 0.36 : 0.28 + lum * 0.28) * alpha;
+            pushVert(worldX + jx, worldY + jy, backZ, backShade);
+          }
         }
       }
 
@@ -233,7 +269,7 @@ export function createImageBustPoints(imageSource) {
       geometry.setAttribute('phase', new THREE.BufferAttribute(phases, 1));
 
       const material = new THREE.PointsMaterial({
-        size: 0.04,
+        size: 0.043,
         map: createDotTexture(),
         vertexColors: true,
         transparent: true,
@@ -244,7 +280,7 @@ export function createImageBustPoints(imageSource) {
 
       const points = new THREE.Points(geometry, material);
       points.userData.isBust = true;
-      points.userData.baseSize = 0.04;
+      points.userData.baseSize = 0.043;
       resolve(points);
     };
 

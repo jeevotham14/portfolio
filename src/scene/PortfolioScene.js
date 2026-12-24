@@ -62,7 +62,16 @@ export class PortfolioScene {
     this.camForward = new THREE.Vector3();
     this.onLettersChanged = options.onLettersChanged || null;
 
-    this.drag = { active: false, lastX: 0, lastY: 0, yaw: 0, pitch: 0, targetYaw: 0, targetPitch: 0 };
+    this.drag = {
+      active: false,
+      lastX: 0,
+      lastY: 0,
+      yaw: 0,
+      pitch: 0,
+      targetYaw: 0,
+      targetPitch: 0,
+      velYaw: 0,
+    };
     this.stageTarget = { x: 0, y: -1.35, z: 0, rotY: 0 };
     this.camTarget = { x: 0, y: 0.55, z: 9.8 };
 
@@ -331,7 +340,10 @@ export class PortfolioScene {
     // Clear any letters dropped on ground when navigating off the current stop
     this.resetDroppedLetters(true);
 
-    // Add directional 3D rotating sweep on slide changes
+    // Add directional 3D rotating sweep on slide changes & reset manual bust spin
+    this.drag.targetYaw = 0;
+    this.drag.velYaw = 0;
+    this.drag.targetPitch = 0;
     if (!immediate && index !== prevIndex) {
       const dir = index > prevIndex ? 1 : -1;
       this.slideSpinOffset += dir * Math.PI * 1.15;
@@ -675,8 +687,10 @@ export class PortfolioScene {
         const dy = e.clientY - this.drag.lastY;
         this.drag.lastX = e.clientX;
         this.drag.lastY = e.clientY;
-        this.drag.targetYaw += dx * 0.007;
-        this.drag.targetPitch = Math.max(-0.28, Math.min(0.28, this.drag.targetPitch + dy * 0.004));
+        const deltaYaw = dx * 0.012;
+        this.drag.targetYaw += deltaYaw;
+        this.drag.velYaw = deltaYaw * 35;
+        this.drag.targetPitch = Math.max(-0.24, Math.min(0.24, this.drag.targetPitch + dy * 0.004));
       }
     };
 
@@ -802,12 +816,14 @@ export class PortfolioScene {
     this.pointer.y += (this.pointer.targetY - this.pointer.y) * lerpSpeed;
 
     if (!this.drag.active && this.preset !== 'turntable') {
-      this.drag.targetYaw *= Math.pow(0.92, dt * 60);
-      this.drag.targetPitch *= Math.pow(0.92, dt * 60);
+      // Silky inertial spin on the 3D bust/diorama after release, gradually relaxing when idle
+      this.drag.targetYaw += this.drag.velYaw * dt;
+      this.drag.velYaw *= Math.pow(0.9, dt * 60);
+      this.drag.targetPitch *= Math.pow(0.94, dt * 60);
     }
 
-    this.drag.yaw += (this.drag.targetYaw - this.drag.yaw) * lerpSpeed;
-    this.drag.pitch += (this.drag.targetPitch - this.drag.pitch) * lerpSpeed;
+    this.drag.yaw += (this.drag.targetYaw - this.drag.yaw) * Math.min(1, dt * 9);
+    this.drag.pitch += (this.drag.targetPitch - this.drag.pitch) * Math.min(1, dt * 9);
 
     this.stageGroup.position.x += (this.stageTarget.x - this.stageGroup.position.x) * lerpSpeed;
     this.stageGroup.position.y += (this.stageTarget.y - this.stageGroup.position.y) * lerpSpeed;
@@ -835,24 +851,36 @@ export class PortfolioScene {
     this.slideSpinOffset *= Math.pow(0.86, dt * 60);
     if (Math.abs(this.slideSpinOffset) < 0.001) this.slideSpinOffset = 0;
 
+    // Keep pedestal facing front with subtle parallax & slide spin; spin the 3D volumetric bust/diorama 360° on drag!
     if (this.preset === 'turntable') {
-      this.turntableGroup.rotation.y = t * 0.35 + this.drag.yaw + this.slideSpinOffset;
-      this.turntableGroup.rotation.x = this.drag.pitch + this.pointer.y * 0.05;
+      this.turntableGroup.rotation.y = t * 0.35 + this.slideSpinOffset;
+      this.turntableGroup.rotation.x = this.pointer.y * 0.05;
+      this.bustGroup.rotation.y = this.drag.yaw;
+      this.dioramaAnchor.rotation.y = this.drag.yaw;
       this.bustGroup.position.y = 0.05 + Math.sin(t * 1.4) * 0.035;
     } else if (this.preset === 'pulse') {
       this.turntableGroup.rotation.y =
-        this.stageTarget.rotY + Math.sin(t * 0.55) * 0.12 + this.pointer.x * 0.16 + this.drag.yaw + this.slideSpinOffset;
-      this.turntableGroup.rotation.x = this.drag.pitch + this.pointer.y * 0.07;
+        this.stageTarget.rotY + Math.sin(t * 0.55) * 0.09 + this.pointer.x * 0.14 + this.slideSpinOffset;
+      this.turntableGroup.rotation.x = this.pointer.y * 0.06;
+      this.bustGroup.rotation.y = this.drag.yaw;
+      this.bustGroup.rotation.x = this.drag.pitch;
+      this.dioramaAnchor.rotation.y = this.drag.yaw;
+      this.dioramaAnchor.rotation.x = this.drag.pitch * 0.5;
       this.bustGroup.position.y = 0.05 + Math.sin(t * 1.8) * 0.04;
       this._animatePointWave(t);
     } else if (this.preset === 'cursor') {
-      this.turntableGroup.rotation.y = this.stageTarget.rotY + this.pointer.x * 0.26 + this.drag.yaw + this.slideSpinOffset;
-      this.turntableGroup.rotation.x = this.pointer.y * 0.11 + this.drag.pitch;
+      this.turntableGroup.rotation.y = this.stageTarget.rotY + this.pointer.x * 0.24 + this.slideSpinOffset;
+      this.turntableGroup.rotation.x = this.pointer.y * 0.1;
+      this.bustGroup.rotation.y = this.drag.yaw;
+      this.dioramaAnchor.rotation.y = this.drag.yaw;
       this.bustGroup.position.y = 0.05;
     } else {
       this.turntableGroup.rotation.y =
-        this.stageTarget.rotY + Math.sin(t * 0.5) * 0.1 + this.pointer.x * 0.16 + this.drag.yaw + this.slideSpinOffset;
-      this.turntableGroup.rotation.x = Math.cos(t * 0.4) * 0.025 + this.pointer.y * 0.07 + this.drag.pitch;
+        this.stageTarget.rotY + Math.sin(t * 0.5) * 0.09 + this.pointer.x * 0.14 + this.slideSpinOffset;
+      this.turntableGroup.rotation.x = Math.cos(t * 0.4) * 0.025 + this.pointer.y * 0.06;
+      this.bustGroup.rotation.y = this.drag.yaw;
+      this.bustGroup.rotation.x = this.drag.pitch;
+      this.dioramaAnchor.rotation.y = this.drag.yaw;
       this.bustGroup.position.y = 0.05 + Math.sin(t * 1.25) * 0.038;
     }
 
