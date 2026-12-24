@@ -1,0 +1,341 @@
+/**
+ * JEEVOTHAM PAI K — PORTFOLIO DATA
+ * Grounded in https://github.com/jeevotham14 repositories, exact upload dates,
+ * and project tech stacks.
+ */
+
+export const portfolioData = {
+  profile: {
+    brandName: 'Jeevotham Pai K',
+    pedestalName: 'JEEVOTHAM PAI K',
+    headline: 'AIML Engineer,\nBangalore Institute of Technology.',
+    bio: 'Undergraduate AIML engineer at Bangalore Institute of Technology building deep learning models, RAG pipelines, full-stack web apps, and Web3 smart contracts. Explore my GitHub projects below in chronological order.',
+    ctaLabel: 'Explore Projects',
+    college: 'Bangalore Institute of Technology',
+    email: 'jeevothamp@gmail.com',
+    linkedinUrl: 'https://www.linkedin.com/in/jeevotham-pai-k-9a5471297/',
+    githubUrl: 'https://github.com/jeevotham14',
+    githubHandle: 'github.com/jeevotham14',
+    portraitUrl: '/portrait-bust.png?v=2',
+  },
+
+  // Top-right header navigation
+  navigation: [
+    { label: 'Skills', stopId: 'skills' },
+    { label: 'CV', action: 'open-cv' },
+    { label: 'GitHub', href: 'https://github.com/jeevotham14' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/jeevotham-pai-k-9a5471297/' },
+    { label: 'Email', href: 'mailto:jeevothamp@gmail.com' },
+    { label: 'Contact', stopId: 'contact' },
+  ],
+
+  cv: {
+    name: 'Jeevotham Pai K',
+    location: 'Bengaluru, India',
+    email: 'jeevothamp@gmail.com',
+    phone: '+91 9743720764',
+    linkedinLabel: 'linkedin.com/in/jeevotham-pai-k-9a5471297',
+    linkedinUrl: 'https://www.linkedin.com/in/jeevotham-pai-k-9a5471297/',
+    githubLabel: 'github.com/jeevotham14',
+    githubUrl: 'https://github.com/jeevotham14',
+    summary:
+      'B.Tech student in Artificial Intelligence and Machine Learning with hands-on experience in Python, SQL, Machine Learning, Natural Language Processing (NLP), Generative AI (GenAI), and Large Language Models (LLMs), as well as full-stack web development using React, FastAPI, and REST APIs. Experienced in data analysis, data cleaning, and data visualization using Excel, Power BI, and Tableau, with additional exposure to blockchain development using Solidity, Hardhat, and Web3. Strong analytical, problem-solving, and communication skills, with a track record of independently building and deploying complete software projects.',
+    technicalSkills: [
+      ['Programming Languages', 'Python, SQL, C, JavaScript'],
+      ['Machine Learning & AI', 'Machine Learning, Deep Learning, NLP, Generative AI (GenAI), Large Language Models (LLMs), LangChain, Scikit-learn, TensorFlow, PyTorch'],
+      ['Data Science Tools', 'Pandas, NumPy, Jupyter Notebook'],
+      ['Web Development', 'React.js, FastAPI, REST API, HTML, CSS, Streamlit'],
+      ['Databases', 'MySQL, PostgreSQL, MongoDB'],
+      ['Blockchain', 'Solidity, Hardhat, Web3, Smart Contracts'],
+      ['Data Analytics', 'Excel, Power BI, Tableau, Data Cleaning, Data Visualization'],
+      ['Software Engineering Concepts', 'Data Structures & Algorithms (DSA), Object-Oriented Programming (OOP), Agile/Scrum'],
+      ['Tools & Version Control', 'Git, GitHub, Postman'],
+    ],
+    projects: [
+      {
+        title: 'Smart Karnataka Nyaya — React, FastAPI, Python, LangChain',
+        linkLabel: 'smart-ka-nyaya.onrender.com',
+        linkUrl: 'https://smart-ka-nyaya.onrender.com',
+        bullets: [
+          'Developed a bilingual (English/Kannada) full-stack web application using React and FastAPI, with secure authentication, case tracking, and automated data logging to Excel.',
+          'Integrated a multi-provider LLM pipeline across 3 providers (Groq, Gemini, OpenRouter) for AI-driven legal guidance, and deployed the application to production on Render.',
+        ],
+      },
+      {
+        title: 'CrowdFunding — Decentralized Crowdfunding Application (Blockchain)',
+        linkLabel: 'github.com/jeevotham14/crowdfunding',
+        linkUrl: 'https://github.com/jeevotham14/crowdfunding-',
+        bullets: [
+          'Built an Ethereum-based crowdfunding application using Solidity smart contracts, Hardhat, and a Web3-enabled front end, supporting 4 core workflows: campaign creation, ETH donations, progress tracking, and automatic fund release.',
+        ],
+      },
+      {
+        title: 'Text-to-SQL — Python, SQL, LangChain, LLM',
+        linkLabel: 'github.com/jeevotham14/Text-to-SQL',
+        linkUrl: 'https://github.com/jeevotham14/Text-to-SQL-',
+        bullets: [
+          'Engineered an AI-powered Text-to-SQL system converting natural language queries into SQL using LLMs and LangChain, with live database connectivity for automated query generation and execution.',
+        ],
+      },
+    ],
+    experience: [
+      {
+        title: 'TATA — GenAI Powered Data Analytics Job Simulation (Forage)',
+        bullet:
+          'Applied GenAI-assisted analytics for customer risk profiling and delinquency prediction, delivering a data-driven collections strategy in a simulated scenario.',
+      },
+      {
+        title: 'Deloitte — Data Analytics Virtual Experience',
+        bullet:
+          'Cleaned, analyzed, and visualized a real-world dataset using Excel, delivering an actionable business recommendation through structured trend analysis.',
+      },
+    ],
+    education: [
+      {
+        school: 'Bangalore Institute of Technology',
+        dates: 'Oct 2023 – May 2027',
+        detail: 'Bachelor of Engineering, Artificial Intelligence and Machine Learning; CGPA: 7.9 | Bangalore, Karnataka',
+      },
+      {
+        school: 'Vikaas PU College',
+        dates: 'Aug 2021 – Jun 2023',
+        detail: 'Pre-University, PCMC; Percentage: 86.6; KCET Rank: 5831 | Mangalore, Karnataka',
+      },
+    ],
+    certifications: [
+      'Introduction to MongoDB for Beginners — Infosys Springboard',
+      'Data Analytics Virtual Internship — Deloitte',
+      'GenAI Powered Data Analytics Job Simulation — TATA (Forage)',
+    ],
+  },
+
+  animationDefaults: {
+    enabled: true,
+    preset: 'pulse',
+  },
+
+  // Grouped Skills Matrix representing every skill used across Jeevotham's projects
+  skillsGroups: [
+    {
+      category: 'AI / ML & NLP',
+      items: ['PyTorch', 'Torchvision', 'CNN (FireCNN)', 'Scikit-learn', 'TF-IDF & Logistic Regression', 'LangGraph', 'RAG Pipelines', 'Text-to-SQL NLP', 'Pandas / NumPy'],
+    },
+    {
+      category: 'Frontend & UI',
+      items: ['React 19', 'JavaScript (ES6+)', 'HTML5', 'CSS3', 'Tailwind CSS', 'Framer Motion', 'i18next', 'Vite', 'Streamlit'],
+    },
+    {
+      category: 'Backend & Databases',
+      items: ['Python', 'FastAPI', 'Uvicorn', 'Node.js', 'Express.js', 'SQLAlchemy', 'Alembic', 'SQL / SQLite'],
+    },
+    {
+      category: 'Blockchain, Systems & Testing',
+      items: ['Solidity', 'Hardhat', 'Viem / Web3.js', 'Bash / UNIX Shell', 'Jest & Supertest', 'Pytest', 'Playwright', 'Docker'],
+    },
+  ],
+
+  // 10 Timeline Stops: Hi Intro -> 7 GitHub Projects (ordered by GitHub upload date) -> Skills -> Now Contact
+  stops: [
+    {
+      id: 'intro',
+      type: 'intro',
+      theme: 'dark',
+      period: 'Hi',
+      shortLabel: 'Intro',
+      pedestalText: 'JEEVOTHAM PAI K',
+      diorama: 'bust',
+      techTags: [],
+      nextText: null,
+    },
+    {
+      id: 'unix-project',
+      type: 'project',
+      theme: 'light',
+      period: '16 Oct 2025',
+      shortLabel: 'UNIXproject',
+      uploadedDate: '16 October 2025',
+      repoName: 'UNIXproject',
+      repoUrl: 'https://github.com/jeevotham14/UNIXproject',
+      role: 'Uploaded on GitHub: 16 Oct 2025',
+      about: 'Automated UNIX shell log-analysis tool for IP extraction, frequency ranking, and geolocation.',
+      brief:
+        'Parses raw server log files with POSIX regex pipelines to extract unique IPv4 addresses, rank request counts by frequency, and query IP geolocation metadata via ipinfo.io.',
+      pedestalText: 'UNIXPROJECT',
+      diorama: 'unix-terminal',
+      techTags: ['Bash', 'Shell', 'grep', 'awk', 'curl'],
+      highlights: [
+        'Extracts unique IPv4 addresses from log streams via regex & awk deduplication',
+        'Sorts and ranks IP hit frequency into structured ip_count.txt reports',
+        'Fetches live IP geolocation details automatically using curl + ipinfo.io',
+      ],
+      stackList: ['UNIX Shell', 'Bash', 'grep', 'awk', 'sort / uniq', 'curl'],
+      nextText: 'Next: Wildfire CNN ↓',
+    },
+    {
+      id: 'wildfire-prediction',
+      type: 'project',
+      theme: 'dark',
+      period: '11 Apr 2026',
+      shortLabel: 'Wildfire CNN',
+      uploadedDate: '11 April 2026',
+      repoName: 'wildfireprediction-',
+      repoUrl: 'https://github.com/jeevotham14/wildfireprediction-',
+      role: 'Uploaded on GitHub: 11 Apr 2026',
+      about: 'Deep learning wildfire image classifier built with a custom PyTorch Convolutional Neural Network.',
+      brief:
+        'Trains a 4-block FireCNN model on the Kaggle fire dataset (224x224 RGB) to detect wildfire vs. non-fire imagery, handling class imbalance with weighted BCEWithLogitsLoss and evaluating F1 & confusion matrices.',
+      pedestalText: 'WILDFIRE CNN',
+      diorama: 'wildfire-cnn',
+      techTags: ['Python', 'PyTorch', 'Torchvision', 'Scikit-learn', 'PIL'],
+      highlights: [
+        'Custom 4-layer Conv2d + MaxPool2d FireCNN architecture with Dropout regularization',
+        'Weighted BCEWithLogitsLoss (pos_weight) & Adam optimizer for imbalanced fire classes',
+        '70/15/15 train-val-test pipeline evaluated with confusion matrix & F1 score',
+      ],
+      stackList: ['Python', 'PyTorch', 'Torchvision', 'Scikit-learn', 'NumPy', 'Matplotlib', 'Seaborn', 'KaggleHub'],
+      nextText: 'Next: Crowdfunding dApp ↓',
+    },
+    {
+      id: 'crowdfunding-dapp',
+      type: 'project',
+      theme: 'light',
+      period: '17 Apr 2026',
+      shortLabel: 'Crowdfunding',
+      uploadedDate: '17 April 2026',
+      repoName: 'crowdfunding-',
+      repoUrl: 'https://github.com/jeevotham14/crowdfunding-',
+      role: 'Uploaded on GitHub: 17 Apr 2026',
+      about: 'Decentralized Blockchain Crowdfunding dApp powered by Solidity smart contracts and Hardhat.',
+      brief:
+        'Lets users launch transparent on-chain fundraising campaigns, donate ETH by campaign ID, track deadlines and raised totals, and automatically transfer funds to creators once targets are met.',
+      pedestalText: 'CROWDFUNDING',
+      diorama: 'blockchain-dapp',
+      techTags: ['Solidity', 'Hardhat', 'Viem', 'Web3.js', 'JavaScript'],
+      highlights: [
+        'Solidity Crowdfunding contract with createCampaign, contribute, and getCampaign',
+        'Automated contract compilation, testing, and localhost/Sepolia deployment via Hardhat',
+        'Interactive browser frontend with wallet connection and live campaign state updates',
+      ],
+      stackList: ['Solidity', 'Hardhat', 'Viem', 'Web3.js', 'JavaScript', 'HTML5', 'CSS3'],
+      nextText: 'Next: Text-to-SQL ↓',
+    },
+    {
+      id: 'text-to-sql',
+      type: 'project',
+      theme: 'dark',
+      period: '17 Jun 2026',
+      shortLabel: 'Text-to-SQL',
+      uploadedDate: '17 June 2026',
+      repoName: 'Text-to-SQL-',
+      repoUrl: 'https://github.com/jeevotham14/Text-to-SQL-',
+      role: 'Uploaded on GitHub: 17 Jun 2026',
+      about: 'NLP-powered Natural Language to SQL query translator with a live Streamlit interface.',
+      brief:
+        'Converts plain-English business questions (e.g., "top 5 products by price" or "show customers from Delhi") into valid SQL queries by mapping entities, filters, aggregates, and joins against a JSON database schema.',
+      pedestalText: 'TEXT TO SQL',
+      diorama: 'text-to-sql',
+      techTags: ['Python', 'NLP', 'Streamlit', 'SQL', 'JSON'],
+      highlights: [
+        'Translates natural language prompts into SQL SELECT, JOIN, WHERE, and GROUP BY clauses',
+        'Schema-aware detection across customers, orders, products, and order_items tables',
+        'Interactive Streamlit web UI for testing prompts and inspecting generated SQL',
+      ],
+      stackList: ['Python', 'NLP Engine', 'Streamlit', 'SQLite Schema', 'JSON'],
+      nextText: 'Next: Smart KA Nyaya ↓',
+    },
+    {
+      id: 'smart-ka-nyaya',
+      type: 'project',
+      theme: 'light',
+      period: '11 Jul 2026',
+      shortLabel: 'Smart KA Nyaya',
+      uploadedDate: '11 July 2026',
+      repoName: 'smart_KA_nyaya',
+      repoUrl: 'https://github.com/jeevotham14/smart_KA_nyaya',
+      role: 'Uploaded on GitHub: 11 Jul 2026',
+      about: 'AI-driven multilingual legal-tech platform for Karnataka with RAG guidance and ML case prediction.',
+      brief:
+        'Bridges citizens and advocates using a hallucination-free RAG legal chatbot grounded in Indian laws, a Scikit-learn TF-IDF + Logistic Regression case outcome predictor, privacy-first advocate matching, and English/Kannada UI.',
+      pedestalText: 'SMART KA NYAYA',
+      diorama: 'legal-rag',
+      techTags: ['FastAPI', 'LangGraph', 'Scikit-learn', 'React 19', 'Tailwind'],
+      highlights: [
+        'Hallucination-free RAG AI legal assistant grounded in retrieved statutes & precedents',
+        'Case Outcome Predictor trained with TF-IDF vectorization & Logistic Regression',
+        'Full English / Kannada multilingual React UI (i18next) + FastAPI + SQLAlchemy backend',
+      ],
+      stackList: ['Python', 'FastAPI', 'LangGraph', 'Scikit-learn', 'SQLAlchemy', 'React 19', 'Tailwind CSS', 'i18next', 'Playwright'],
+      nextText: 'Next: ReactJS App ↓',
+    },
+    {
+      id: 'reactjs-assignment',
+      type: 'project',
+      theme: 'dark',
+      period: '10 Aug 2026',
+      shortLabel: 'ReactJS App',
+      uploadedDate: '10 August 2026',
+      repoName: 'reactjsassignment',
+      repoUrl: 'https://github.com/jeevotham14/reactjsassignment',
+      role: 'Uploaded on GitHub: 10 Aug 2026',
+      about: 'Component-driven ReactJS frontend assignment showcased with an interactive walkthrough video.',
+      brief:
+        'Demonstrates clean modular React UI architecture, responsive layout composition, and interactive state handling packaged with a recorded product promo walkthrough.',
+      pedestalText: 'REACTJS APP',
+      diorama: 'react-ui',
+      techTags: ['React', 'JavaScript', 'CSS3', 'Frontend'],
+      highlights: [
+        'Modular React component structure with clean state flow',
+        'Responsive frontend styling and interactive user controls',
+        'Includes recorded PromoVideo walkthrough demonstrating live UI behavior',
+      ],
+      stackList: ['React', 'JavaScript (ES6+)', 'HTML5', 'CSS3'],
+      nextText: 'Next: Untested API ↓',
+    },
+    {
+      id: 'untested-api',
+      type: 'project',
+      theme: 'light',
+      period: '16 Aug 2026',
+      shortLabel: 'Untested API',
+      uploadedDate: '16 August 2026',
+      repoName: 'Take-Home-Assignment-The-Untested-API',
+      repoUrl: 'https://github.com/jeevotham14/Take-Home-Assignment-The-Untested-API',
+      role: 'Uploaded on GitHub: 16 Aug 2026',
+      about: 'Backend debugging, automated testing, and feature engineering on an untested Express Task Manager API.',
+      brief:
+        'Audited an unfamiliar Express REST API, uncovered and documented root-cause logic bugs (e.g. substring status filtering in taskService), built comprehensive Jest + Supertest test coverage, and shipped new features cleanly.',
+      pedestalText: 'UNTESTED API',
+      diorama: 'api-testing',
+      techTags: ['Node.js', 'Express', 'Jest', 'Supertest', 'JavaScript'],
+      highlights: [
+        'Root-cause bug hunting and documentation in BUG_REPORT.md with exact file/line fixes',
+        'Automated REST endpoint unit & integration tests with Jest and Supertest coverage',
+        'Clean Express route, validator, and in-memory service refactoring',
+      ],
+      stackList: ['Node.js', 'Express.js', 'Jest', 'Supertest', 'JavaScript', 'UUID'],
+      nextText: 'Next: Skills ↓',
+    },
+    {
+      id: 'skills',
+      type: 'skills',
+      theme: 'dark',
+      period: 'Stack',
+      shortLabel: 'Skills',
+      pedestalText: 'TECHNICAL SKILLS',
+      diorama: 'skills-orbit',
+      techTags: ['PyTorch', 'FastAPI', 'LangGraph', 'React 19', 'Solidity', 'Node.js', 'Bash'],
+      nextText: 'Next: Contact ↓',
+    },
+    {
+      id: 'contact',
+      type: 'contact',
+      theme: 'dark',
+      period: 'Now',
+      shortLabel: 'Contact',
+      pedestalText: 'JEEVOTHAMP@GMAIL.COM',
+      diorama: 'contact-clean',
+      techTags: ['GitHub', 'LinkedIn', 'Email', 'AIML', 'BIT'],
+      nextText: 'Back to start ↑',
+    },
+  ],
+};
