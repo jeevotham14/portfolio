@@ -41,6 +41,8 @@ const scene = new PortfolioScene(els.canvas, {
   portraitUrl: portfolioData.profile.portraitUrl,
   animationsEnabled: true,
   preset: 'pulse',
+  onDotBlast: () => scheduleBlastSfx(0),
+  onBlastStop: () => stopBlastSfx(),
   onLettersChanged: (count) => {
     if (els.resetLettersBtn) {
       els.resetLettersBtn.hidden = count === 0;
@@ -657,29 +659,132 @@ function bindEvents() {
 }
 
 let playTransitionSfx = () => {};
+let scheduleBlastSfx = () => {};
+let stopBlastSfx = () => {};
 
 function initTransitionSfx() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   let ctx = AudioCtx ? new AudioCtx() : null;
-  let buffer = null;
+  let transitionBuffer = null;
+  let blastBuffer = null;
+  let activeBlastSrc = null;
+  let pendingBlast = false;
+  let pendingBlastTimer = null;
 
   const fallbackAudio = new Audio('/transition-sfx.mp3');
   fallbackAudio.preload = 'auto';
   fallbackAudio.volume = 0.55;
 
-  if (ctx) {
-    fetch('/transition-sfx.mp3')
+  const fallbackBlastAudio = new Audio('/blast-sfx.mp3');
+  fallbackBlastAudio.preload = 'auto';
+  fallbackBlastAudio.volume = 0.62;
+
+  const fetchBuffer = (url, assign) => {
+    if (!ctx) return;
+    fetch(url)
       .then((r) => (r.ok ? r.arrayBuffer() : null))
       .then((ab) => (ab && ctx ? ctx.decodeAudioData(ab) : null))
       .then((decoded) => {
-        buffer = decoded;
+        assign(decoded);
       })
       .catch(() => {});
-  }
+  };
+
+  fetchBuffer('/transition-sfx.mp3', (b) => {
+    transitionBuffer = b;
+    if (pendingBlast && b && blastBuffer) {
+      pendingBlast = false;
+      scheduleBlastSfx(scene.blastElapsed);
+    }
+  });
+  fetchBuffer('/blast-sfx.mp3', (b) => {
+    blastBuffer = b;
+    if (pendingBlast && b && scene.blastActive && state.activeIndex === 0) {
+      pendingBlast = false;
+      scheduleBlastSfx(scene.blastElapsed);
+    }
+  });
+
+  stopBlastSfx = () => {
+    pendingBlast = false;
+    if (pendingBlastTimer) {
+      clearTimeout(pendingBlastTimer);
+      pendingBlastTimer = null;
+    }
+    if (activeBlastSrc) {
+      try {
+        activeBlastSrc.stop();
+      } catch {
+        // Ignore already stopped source
+      }
+      activeBlastSrc = null;
+    }
+    fallbackBlastAudio.pause();
+    fallbackBlastAudio.currentTime = 0;
+  };
+
+  scheduleBlastSfx = (elapsedSec = 0) => {
+    stopBlastSfx();
+    if (!scene.blastActive || state.activeIndex !== 0) return;
+    if (elapsedSec >= 2.8) return;
+
+    const BLAST_START = 0.95;
+    if (ctx && blastBuffer && ctx.state === 'running') {
+      const src = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      gain.gain.value = 0.62;
+      src.buffer = blastBuffer;
+      src.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (elapsedSec < BLAST_START) {
+        src.start(ctx.currentTime + (BLAST_START - elapsedSec), 0);
+      } else {
+        src.start(0, elapsedSec - BLAST_START);
+      }
+      activeBlastSrc = src;
+      src.onended = () => {
+        if (activeBlastSrc === src) activeBlastSrc = null;
+      };
+      return;
+    }
+
+    if (ctx && ctx.state === 'running' && !blastBuffer) {
+      pendingBlast = true;
+      return;
+    }
+
+    const delayMs = Math.max(0, (BLAST_START - elapsedSec) * 1000);
+    const playFallback = () => {
+      if (!scene.blastActive || state.activeIndex !== 0) return;
+      try {
+        fallbackBlastAudio.currentTime = Math.max(0, scene.blastElapsed - BLAST_START);
+      } catch {
+        // Ignore seek error before load
+      }
+      const p = fallbackBlastAudio.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    };
+
+    if (delayMs > 0) {
+      pendingBlastTimer = setTimeout(playFallback, delayMs);
+    } else {
+      playFallback();
+    }
+  };
 
   const unlockCtx = () => {
     if (ctx && ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
+      ctx
+        .resume()
+        .then(() => {
+          if (scene.blastActive && state.activeIndex === 0 && !activeBlastSrc) {
+            scheduleBlastSfx(scene.blastElapsed);
+          }
+        })
+        .catch(() => {});
+    } else if (scene.blastActive && state.activeIndex === 0 && !activeBlastSrc) {
+      scheduleBlastSfx(scene.blastElapsed);
     }
   };
 
@@ -688,11 +793,11 @@ function initTransitionSfx() {
   );
 
   playTransitionSfx = () => {
-    if (ctx && buffer && ctx.state === 'running') {
+    if (ctx && transitionBuffer && ctx.state === 'running') {
       const src = ctx.createBufferSource();
       const gain = ctx.createGain();
       gain.gain.value = 0.55;
-      src.buffer = buffer;
+      src.buffer = transitionBuffer;
       src.connect(gain);
       gain.connect(ctx.destination);
       src.start(0);

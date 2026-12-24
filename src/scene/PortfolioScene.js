@@ -61,6 +61,8 @@ export class PortfolioScene {
     this.dragHitPoint = new THREE.Vector3();
     this.camForward = new THREE.Vector3();
     this.onLettersChanged = options.onLettersChanged || null;
+    this.onDotBlast = options.onDotBlast || null;
+    this.onBlastStop = options.onBlastStop || null;
 
     this.drag = {
       active: false,
@@ -308,6 +310,7 @@ export class PortfolioScene {
     if (!this.animationsEnabled) return;
     this.blastActive = true;
     this.blastElapsed = 0;
+    this.onDotBlast?.();
   }
 
   async loadPortraitImage(src) {
@@ -385,13 +388,16 @@ export class PortfolioScene {
     this.bustGroup.visible = showBust;
     if (stop.type === 'intro' && prevType && prevType !== 'intro' && this.animationsEnabled) {
       this.triggerDotBlast();
-    } else if (stop.type === 'contact' && this.blastActive) {
-      // On Contact, show the settled portrait immediately without the Intro name blast
-      this.blastActive = false;
-      this._resetPointsToBase();
-      if (this.bustPoints) {
-        this.bustPoints.material.size = this.bustPoints.userData.baseSize || 0.04;
-        this.bustPoints.material.opacity = 0.98;
+    } else if (stop.type !== 'intro') {
+      this.onBlastStop?.();
+      if (stop.type === 'contact' && this.blastActive) {
+        // On Contact, show the settled portrait immediately without the Intro name blast
+        this.blastActive = false;
+        this._resetPointsToBase();
+        if (this.bustPoints) {
+          this.bustPoints.material.size = this.bustPoints.userData.baseSize || 0.04;
+          this.bustPoints.material.opacity = 0.98;
+        }
       }
     }
 
