@@ -664,29 +664,76 @@ function bindEvents() {
 function initBackgroundAudio() {
   const audio = new Audio('/ambient-bg.mp3');
   audio.loop = true;
-  audio.volume = 0.22;
+  audio.volume = 0.55;
   audio.preload = 'auto';
 
-  let started = false;
-  const unlockEvents = ['pointerdown', 'keydown', 'wheel', 'click'];
+  let userMuted = false;
+  const unlockEvents = ['pointerdown', 'pointerup', 'click', 'keydown', 'touchend'];
+
+  const soundBtn = document.createElement('button');
+  soundBtn.type = 'button';
+  soundBtn.id = 'bg-sound-toggle';
+  soundBtn.setAttribute('aria-label', 'Toggle background sound');
+
+  const syncLabel = () => {
+    const playing = !audio.paused && !audio.muted;
+    soundBtn.textContent = playing ? 'Sound: On' : 'Sound: Off';
+    soundBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+  };
 
   const cleanup = () => {
-    unlockEvents.forEach((evt) => window.removeEventListener(evt, tryPlay));
+    unlockEvents.forEach((evt) => window.removeEventListener(evt, unlockPlay, true));
   };
 
   const tryPlay = () => {
-    if (started) return;
+    if (userMuted) return;
+    if (audio.currentTime > 0 && !audio.paused) return;
+    if (audio.currentTime < 1.35) {
+      try {
+        audio.currentTime = 1.4;
+      } catch {
+        // Ignore seek before metadata loads
+      }
+    }
     const p = audio.play();
     if (p && typeof p.then === 'function') {
       p.then(() => {
-        started = true;
         cleanup();
-      }).catch(() => {});
+        syncLabel();
+      }).catch(() => {
+        syncLabel();
+      });
     }
   };
 
+  const unlockPlay = (e) => {
+    if (e && e.target === soundBtn) return;
+    tryPlay();
+  };
+
+  soundBtn.addEventListener('click', () => {
+    if (audio.paused) {
+      userMuted = false;
+      tryPlay();
+    } else {
+      userMuted = true;
+      audio.pause();
+      syncLabel();
+    }
+  });
+
+  audio.addEventListener('playing', syncLabel);
+  audio.addEventListener('pause', syncLabel);
+
+  if (els.topNavLinks) {
+    els.topNavLinks.prepend(soundBtn);
+  }
+
+  syncLabel();
   tryPlay();
-  unlockEvents.forEach((evt) => window.addEventListener(evt, tryPlay, { passive: true }));
+  unlockEvents.forEach((evt) =>
+    window.addEventListener(evt, unlockPlay, { passive: true, capture: true })
+  );
 }
 
 renderNavbar();
