@@ -76,6 +76,7 @@ export class PortfolioScene {
     };
     this.stageTarget = { x: 0, y: -1.35, z: 0, rotY: 0 };
     this.camTarget = { x: 0, y: 0.55, z: 9.8 };
+    this.lookTarget = { x: 0, y: 0.1, z: 0 };
 
     this.rafId = null;
     this.clock = new THREE.Clock();
@@ -411,56 +412,84 @@ export class PortfolioScene {
       this.dioramaAnchor.add(this.activeDiorama);
     }
 
+    this._updateViewportFraming(immediate || !this.animationsEnabled);
+  }
+
+  _updateViewportFraming(immediate = false) {
+    const stop = this.currentStop;
+    if (!stop) return;
+    const index = this.currentStopIndex;
+
     const w = window.innerWidth;
     const h = Math.max(1, window.innerHeight);
-    const isTall = w < 900 || w / h <= 1.2;
+    const aspect = w / h;
+    const isPortraitPhone = w < 600 && aspect < 1.0;
+    const isTall = w < 900 || aspect <= 1.2;
+    const isShortLandscape = h < 560 && aspect >= 1.2;
     const desktopScaleZ = w < 1320 && !isTall ? 10.0 * (1320 / Math.max(920, w)) : 10.0;
 
-    // Uniform camera distance & pedestal scale across ALL stops (Intro, Projects, Skills, Contact)
-    if (stop.type === 'intro') {
-      this.stageTarget = {
-        x: isTall ? 0 : 0.45,
-        y: isTall ? 0.45 : -1.24,
-        z: 0,
-        rotY: 0,
-      };
-      this.camTarget = {
-        x: 0,
-        y: isTall ? 0.25 : 0.58,
-        z: isTall ? 13.4 : desktopScaleZ,
-      };
-    } else if (stop.type === 'contact') {
-      this.stageTarget = {
-        x: 0,
-        y: isTall ? 0.45 : -1.24,
-        z: 0,
-        rotY: 0,
-      };
-      this.camTarget = {
-        x: 0,
-        y: isTall ? 0.25 : 0.65,
-        z: isTall ? 13.4 : desktopScaleZ,
-      };
-    } else {
-      const tilt = index % 2 === 0 ? -0.04 : 0.04;
-      this.stageTarget = {
-        x: 0,
-        y: isTall ? 0.42 : -1.24,
-        z: 0,
-        rotY: tilt,
-      };
-      this.camTarget = {
-        x: 0,
-        y: isTall ? 0.25 : 0.62,
-        z: isTall ? 13.6 : desktopScaleZ,
-      };
+    let targetFov = 44;
+    if (isPortraitPhone) {
+      targetFov = Math.min(60, Math.max(48, Math.round(62 - (aspect - 0.42) * 24)));
+    } else if (isTall && aspect < 1.0) {
+      targetFov = 48;
     }
 
-    if (immediate || !this.animationsEnabled) {
+    if (this.camera.fov !== targetFov) {
+      this.camera.fov = targetFov;
+      this.camera.updateProjectionMatrix();
+    }
+
+    if (isPortraitPhone) {
+      const halfRad = THREE.MathUtils.degToRad(targetFov * 0.5);
+      const neededZ = 4.35 / Math.max(0.18, Math.tan(halfRad) * aspect);
+      const camZ = Math.max(13.8, Math.min(18.5, neededZ));
+      this.stageTarget = {
+        x: 0,
+        y: 0.45,
+        z: 0,
+        rotY: stop.type === 'intro' || stop.type === 'contact' ? 0 : index % 2 === 0 ? -0.04 : 0.04,
+      };
+      this.camTarget = {
+        x: 0,
+        y: 0.45,
+        z: camZ,
+      };
+      this.lookTarget = { x: 0, y: -1.35, z: 0 };
+    } else if (isTall) {
+      this.stageTarget = {
+        x: 0,
+        y: 0.42,
+        z: 0,
+        rotY: stop.type === 'intro' || stop.type === 'contact' ? 0 : index % 2 === 0 ? -0.04 : 0.04,
+      };
+      this.camTarget = {
+        x: 0,
+        y: 0.35,
+        z: aspect < 1.0 ? Math.max(13.4, 4.3 / (Math.tan(THREE.MathUtils.degToRad(targetFov * 0.5)) * aspect)) : 13.4,
+      };
+      this.lookTarget = { x: 0, y: aspect < 1.0 ? -0.95 : 0.1, z: 0 };
+    } else {
+      const camZ = isShortLandscape ? Math.max(desktopScaleZ, 11.8) : desktopScaleZ;
+      if (stop.type === 'intro') {
+        this.stageTarget = { x: 0.45, y: -1.24, z: 0, rotY: 0 };
+        this.camTarget = { x: 0, y: 0.58, z: camZ };
+      } else if (stop.type === 'contact') {
+        this.stageTarget = { x: 0, y: -1.24, z: 0, rotY: 0 };
+        this.camTarget = { x: 0, y: 0.65, z: camZ };
+      } else {
+        const tilt = index % 2 === 0 ? -0.04 : 0.04;
+        this.stageTarget = { x: 0, y: -1.24, z: 0, rotY: tilt };
+        this.camTarget = { x: 0, y: 0.62, z: camZ };
+      }
+      this.lookTarget = { x: 0, y: 0.1, z: 0 };
+    }
+
+    if (immediate) {
       this.stageGroup.position.set(this.stageTarget.x, this.stageTarget.y, this.stageTarget.z);
       this.stageGroup.rotation.set(0, this.stageTarget.rotY, 0);
       this.camera.position.set(this.camTarget.x, this.camTarget.y, this.camTarget.z);
-      this.camera.lookAt(0, 0.1, 0);
+      this.camera.lookAt(this.lookTarget.x, this.lookTarget.y, this.lookTarget.z);
       updateDioramaAnimation(this.activeDiorama, 0, 0.016, false);
       this.renderOnce();
     }
@@ -494,7 +523,7 @@ export class PortfolioScene {
       this.stageGroup.position.set(this.stageTarget.x, this.stageTarget.y, this.stageTarget.z);
       this.stageGroup.rotation.set(0, this.stageTarget.rotY, 0);
       this.camera.position.set(this.camTarget.x, this.camTarget.y, this.camTarget.z);
-      this.camera.lookAt(0, 0.1, 0);
+      this.camera.lookAt(this.lookTarget.x, this.lookTarget.y, this.lookTarget.z);
       updateDioramaAnimation(this.activeDiorama, 0, 0.016, false);
       this.renderOnce();
     }
@@ -648,9 +677,10 @@ export class PortfolioScene {
       const h = Math.max(1, window.innerHeight);
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       this.renderer.setSize(w, h, false);
       if (this.currentStop) {
-        this.setStop(this.currentStop, 0, !this.animationsEnabled);
+        this._updateViewportFraming(!this.animationsEnabled);
       }
     };
 
@@ -749,7 +779,11 @@ export class PortfolioScene {
       this.drag.lastY = e.clientY;
     };
 
-    this._onPointerUp = () => {
+    this._onPointerUp = (e) => {
+      if (e && e.pointerType === 'touch') {
+        this.pointer.targetX = 0;
+        this.pointer.targetY = 0;
+      }
       if (this.grabbedLetter) {
         const { holder, moved, vel } = this.grabbedLetter;
         const throwVel = vel.clone();
@@ -794,6 +828,7 @@ export class PortfolioScene {
     window.addEventListener('pointermove', this._onPointerMove);
     this.canvas.addEventListener('pointerdown', this._onPointerDown);
     window.addEventListener('pointerup', this._onPointerUp);
+    window.addEventListener('pointercancel', this._onPointerUp);
   }
 
   _startLoop() {
@@ -841,7 +876,7 @@ export class PortfolioScene {
     this.camera.position.x += (this.camTarget.x + parallaxX - this.camera.position.x) * lerpSpeed;
     this.camera.position.y += (this.camTarget.y + parallaxY - this.camera.position.y) * lerpSpeed;
     this.camera.position.z += (this.camTarget.z - this.camera.position.z) * lerpSpeed;
-    this.camera.lookAt(0, 0.1, 0);
+    this.camera.lookAt(this.lookTarget.x, this.lookTarget.y, this.lookTarget.z);
 
     // Handle Dot Blast sequence when active & bust visible
     if (this.blastActive && this.bustGroup.visible) {
@@ -1059,7 +1094,7 @@ export class PortfolioScene {
   }
 
   renderOnce() {
-    this.camera.lookAt(0, 0.1, 0);
+    this.camera.lookAt(this.lookTarget.x, this.lookTarget.y, this.lookTarget.z);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -1069,6 +1104,7 @@ export class PortfolioScene {
     window.removeEventListener('pointermove', this._onPointerMove);
     this.canvas.removeEventListener('pointerdown', this._onPointerDown);
     window.removeEventListener('pointerup', this._onPointerUp);
+    window.removeEventListener('pointercancel', this._onPointerUp);
     this.renderer.dispose();
   }
 }

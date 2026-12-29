@@ -2,7 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0c0d" id="meta-theme-color" />
     <title>Jeevotham Pai K — AIML Engineer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,6 +30,18 @@
 
           <div class="top-right">
             <nav class="contacts" id="top-nav-links" aria-label="Primary links"></nav>
+            <div class="mobile-nav-wrap">
+              <button class="mobile-cv-btn" id="mobile-cv-btn" type="button">CV</button>
+              <button
+                class="mobile-menu-btn"
+                id="mobile-menu-btn"
+                type="button"
+                aria-expanded="false"
+                aria-controls="mobile-nav-menu"
+              >
+                Menu
+              </button>
+            </div>
           </div>
         </header>
 
@@ -53,6 +66,25 @@
         </div>
 
         <nav class="rail" aria-label="Projects and portfolio timeline">
+          <div class="mobile-rail-bar" id="mobile-rail-bar">
+            <button
+              class="mobile-step-btn"
+              id="mobile-prev-btn"
+              type="button"
+              aria-label="Previous stop"
+            >
+              ‹ Prev
+            </button>
+            <span class="mobile-rail-status" id="mobile-rail-status">01 / 10 · Intro</span>
+            <button
+              class="mobile-step-btn"
+              id="mobile-next-btn"
+              type="button"
+              aria-label="Next stop"
+            >
+              Next ›
+            </button>
+          </div>
           <div
             class="track"
             id="timeline-track"
@@ -69,6 +101,15 @@
           <ol class="stops" id="timeline-stops"></ol>
         </nav>
       </div>
+
+      <!-- Mobile Navigation Drawer / Popover (outside mix-blend-mode HUD for crisp contrast) -->
+      <div class="mobile-nav-backdrop" id="mobile-nav-backdrop" hidden></div>
+      <nav
+        class="mobile-nav-menu"
+        id="mobile-nav-menu"
+        aria-label="Mobile navigation"
+        hidden
+      ></nav>
 
       <!-- Theme-Matched CV Pop-Out Modal -->
       <div class="cv-modal" id="cv-modal" hidden aria-hidden="true">

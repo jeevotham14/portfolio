@@ -10,6 +10,11 @@ const els = {
 
   brandHomeBtn: document.getElementById('brand-home-btn'),
   topNavLinks: document.getElementById('top-nav-links'),
+  mobileCvBtn: document.getElementById('mobile-cv-btn'),
+  mobileMenuBtn: document.getElementById('mobile-menu-btn'),
+  mobileNavMenu: document.getElementById('mobile-nav-menu'),
+  mobileNavBackdrop: document.getElementById('mobile-nav-backdrop'),
+  metaThemeColor: document.getElementById('meta-theme-color'),
 
   panelLeft: document.getElementById('panel-left'),
   panelRight: document.getElementById('panel-right'),
@@ -23,6 +28,9 @@ const els = {
 
   timelineTrack: document.getElementById('timeline-track'),
   timelineStops: document.getElementById('timeline-stops'),
+  mobilePrevBtn: document.getElementById('mobile-prev-btn'),
+  mobileNextBtn: document.getElementById('mobile-next-btn'),
+  mobileRailStatus: document.getElementById('mobile-rail-status'),
 
   cvModal: document.getElementById('cv-modal'),
   cvBackdrop: document.getElementById('cv-backdrop'),
@@ -70,6 +78,15 @@ function buildCharSpans(text, cls, baseDelay = 0.14, step = 0.028) {
     .join('');
 }
 
+function setMobileMenuOpen(open) {
+  if (!els.mobileNavMenu || !els.mobileMenuBtn || !els.mobileNavBackdrop) return;
+  const isOpen = Boolean(open);
+  els.mobileNavMenu.hidden = !isOpen;
+  els.mobileNavBackdrop.hidden = !isOpen;
+  els.mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+  els.mobileMenuBtn.textContent = isOpen ? 'Close' : 'Menu';
+}
+
 function renderNavbar() {
   els.brandHomeBtn.innerHTML = Array.from(portfolioData.profile.brandName)
     .map((ch, idx) => {
@@ -79,38 +96,61 @@ function renderNavbar() {
     .join('');
   els.brandHomeBtn.setAttribute('aria-label', portfolioData.profile.brandName);
   els.topNavLinks.innerHTML = '';
+  if (els.mobileNavMenu) els.mobileNavMenu.innerHTML = '';
 
-  portfolioData.navigation.forEach((item) => {
+  const createNavItemEl = (item, isMobile = false) => {
     if (item.action === 'open-cv') {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.textContent = item.label;
-      btn.addEventListener('click', openCvModal);
-      els.topNavLinks.appendChild(btn);
-    } else if (item.stopId) {
+      btn.addEventListener('click', () => {
+        if (isMobile) setMobileMenuOpen(false);
+        openCvModal();
+      });
+      return btn;
+    }
+    if (item.stopId) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.textContent = item.label;
       btn.addEventListener('click', () => {
+        if (isMobile) setMobileMenuOpen(false);
         const idx = portfolioData.stops.findIndex((s) => s.id === item.stopId);
         if (idx >= 0) goToStop(idx);
       });
-      els.topNavLinks.appendChild(btn);
-    } else {
-      const a = document.createElement('a');
-      a.href = item.href;
-      a.textContent = item.label;
-      if (!item.href.startsWith('mailto:')) {
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-      }
-      els.topNavLinks.appendChild(a);
+      return btn;
+    }
+    const a = document.createElement('a');
+    a.href = item.href;
+    a.textContent = isMobile ? `${item.label} ↗` : item.label;
+    if (!item.href.startsWith('mailto:')) {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
+    if (isMobile) {
+      a.addEventListener('click', () => setMobileMenuOpen(false));
+    }
+    return a;
+  };
+
+  portfolioData.navigation.forEach((item) => {
+    els.topNavLinks.appendChild(createNavItemEl(item, false));
+    if (els.mobileNavMenu) {
+      els.mobileNavMenu.appendChild(createNavItemEl(item, true));
     }
   });
 }
 
+function getShortStopIdx(stop, idx, total) {
+  if (idx === 0) return 'Hi';
+  if (idx === total - 1) return 'Now';
+  if (idx === total - 2) return 'Sk';
+  return String(idx).padStart(2, '0');
+}
+
 function buildTimelineStops() {
   els.timelineStops.innerHTML = '';
+  const total = portfolioData.stops.length;
   portfolioData.stops.forEach((stop, idx) => {
     const li = document.createElement('li');
     li.className = 'stop';
@@ -119,8 +159,10 @@ function buildTimelineStops() {
     btn.type = 'button';
     btn.className = 'stopButton';
     btn.dataset.index = String(idx);
+    btn.setAttribute('aria-label', `${stop.period} — ${stop.shortLabel}`);
     btn.innerHTML = `
       <span class="stopYear">${escapeHtml(stop.period)}</span>
+      <span class="stopShortIdx">${escapeHtml(getShortStopIdx(stop, idx, total))}</span>
       <span class="stopName">${escapeHtml(stop.shortLabel)}</span>
     `;
     btn.addEventListener('click', () => goToStop(idx));
@@ -210,7 +252,7 @@ function playHalftoneWipe(direction = 'forward', targetTheme = 'dark') {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   const dotColor = targetTheme === 'light' ? '#0c0c0d' : '#f3f3f0';
-  const cell = 30;
+  const cell = w < 600 ? 22 : 30;
   const maxR = cell * 0.72;
   const cols = Math.ceil(w / cell) + 1;
   const rows = Math.ceil(h / cell) + 1;
@@ -288,6 +330,21 @@ function scrambleDecode(el, finalText, duration = 280, delay = 40) {
   requestAnimationFrame(tick);
 }
 
+function updateMobileRailBar(index, stop) {
+  const total = portfolioData.stops.length;
+  if (els.mobileRailStatus) {
+    const num = String(index + 1).padStart(2, '0');
+    const tot = String(total).padStart(2, '0');
+    els.mobileRailStatus.textContent = `${num}/${tot} · ${stop.shortLabel}`;
+  }
+  if (els.mobilePrevBtn) {
+    els.mobilePrevBtn.disabled = index <= 0;
+  }
+  if (els.mobileNextBtn) {
+    els.mobileNextBtn.textContent = index >= total - 1 ? 'Start ↺' : 'Next ›';
+  }
+}
+
 function goToStop(index, snapKnob = true) {
   const maxIdx = portfolioData.stops.length - 1;
   const nextIndex = Math.max(0, Math.min(maxIdx, index));
@@ -295,12 +352,17 @@ function goToStop(index, snapKnob = true) {
   const dir = nextIndex >= prevIndex ? 'forward' : 'backward';
   state.activeIndex = nextIndex;
   const stop = portfolioData.stops[nextIndex];
+  const theme = stop.theme || 'dark';
 
-  els.workRoot.dataset.theme = stop.theme || 'dark';
+  els.workRoot.dataset.theme = theme;
+  if (els.metaThemeColor) {
+    els.metaThemeColor.setAttribute('content', theme === 'light' ? '#f0f0ec' : '#0c0c0d');
+  }
+  setMobileMenuOpen(false);
 
   // Play halftone dot wipe + transition sound when moving between slides
   if (nextIndex !== prevIndex) {
-    playHalftoneWipe(dir, stop.theme || 'dark');
+    playHalftoneWipe(dir, theme);
     playTransitionSfx();
   }
 
@@ -308,9 +370,11 @@ function goToStop(index, snapKnob = true) {
   els.slidePanel.dataset.dir = '';
   void els.slidePanel.offsetWidth;
   els.slidePanel.dataset.dir = dir;
+  els.slidePanel.scrollTop = 0;
 
   scene.setStop(stop, nextIndex);
   renderStopPanel(stop);
+  updateMobileRailBar(nextIndex, stop);
 
   els.scrollCue.hidden = nextIndex !== 0;
   els.introPhotoTool.hidden = true;
@@ -612,18 +676,91 @@ function bindEvents() {
     scene.resetDroppedLetters();
   });
 
-  els.canvas.addEventListener('pointerenter', () => {
-    els.cursorGhost.classList.add('is-visible');
+  els.mobileCvBtn?.addEventListener('click', () => {
+    setMobileMenuOpen(false);
+    openCvModal();
+  });
+
+  els.mobileMenuBtn?.addEventListener('click', () => {
+    const isOpen = els.mobileMenuBtn.getAttribute('aria-expanded') === 'true';
+    setMobileMenuOpen(!isOpen);
+  });
+
+  els.mobileNavBackdrop?.addEventListener('click', () => {
+    setMobileMenuOpen(false);
+  });
+
+  els.mobilePrevBtn?.addEventListener('click', () => {
+    goToStop(state.activeIndex - 1);
+  });
+
+  els.mobileNextBtn?.addEventListener('click', () => {
+    if (state.activeIndex >= portfolioData.stops.length - 1) {
+      goToStop(0);
+    } else {
+      goToStop(state.activeIndex + 1);
+    }
+  });
+
+  // Touch swipe navigation on the info panel (horizontal swipe always works; vertical swipe when panel isn't scrollable)
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchTracking = false;
+
+  els.slidePanel.addEventListener(
+    'touchstart',
+    (e) => {
+      if (!els.cvModal.hidden || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchTracking = true;
+    },
+    { passive: true }
+  );
+
+  els.slidePanel.addEventListener(
+    'touchend',
+    (e) => {
+      if (!touchTracking || e.changedTouches.length === 0) return;
+      touchTracking = false;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+
+      if (absX > 52 && absX > absY * 1.35) {
+        goToStop(dx < 0 ? state.activeIndex + 1 : state.activeIndex - 1);
+        return;
+      }
+
+      const panelScrollable = els.slidePanel.scrollHeight > els.slidePanel.clientHeight + 4;
+      if (!panelScrollable && absY > 56 && absY > absX * 1.35) {
+        goToStop(dy < 0 ? state.activeIndex + 1 : state.activeIndex - 1);
+      }
+    },
+    { passive: true }
+  );
+
+  els.canvas.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'touch') {
+      els.cursorGhost.classList.add('is-visible');
+    }
   });
   els.canvas.addEventListener('pointerleave', () => {
     els.cursorGhost.classList.remove('is-visible');
   });
   els.canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
     els.cursorGhost.style.left = `${e.clientX}px`;
     els.cursorGhost.style.top = `${e.clientY}px`;
   });
-  els.canvas.addEventListener('pointerdown', () => els.cursorGhost.classList.add('is-down'));
+  els.canvas.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') {
+      els.cursorGhost.classList.add('is-down');
+    }
+  });
   window.addEventListener('pointerup', () => els.cursorGhost.classList.remove('is-down'));
+  window.addEventListener('pointercancel', () => els.cursorGhost.classList.remove('is-down'));
 
   window.addEventListener(
     'wheel',
@@ -638,6 +775,10 @@ function bindEvents() {
   );
 
   window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && els.mobileNavMenu && !els.mobileNavMenu.hidden) {
+      setMobileMenuOpen(false);
+      return;
+    }
     if (!els.cvModal.hidden) {
       if (e.key === 'Escape') closeCvModal();
       return;
